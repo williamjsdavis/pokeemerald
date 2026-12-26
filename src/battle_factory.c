@@ -1,7 +1,7 @@
 #include "global.h"
 #include "battle.h"
 #include "battle_factory.h"
-#ifdef TESTING
+#if TESTING
 #include "test/ebf_test_args.h"   /* Phase 16.5 player_ai_streak_override */
 #endif
 #include "battle_factory_screen.h"
@@ -902,7 +902,7 @@ u32 GetAiScriptsInBattleFactory(void)
         int battleMode = VarGet(VAR_FRONTIER_BATTLE_MODE);
         u16 streak = gSaveBlock2Ptr->frontier.factoryWinStreaks[battleMode][lvlMode];
 
-#ifdef TESTING
+#if TESTING
         /*
          * Phase 16.5 — when the test harness sets a player-side AI
          * streak override, use it for the PLAYER's AI invocations
