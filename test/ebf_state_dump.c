@@ -112,6 +112,7 @@ void EbfDumpDecisionState(void)
     DUMP(gPlayerPartyCount);
     DUMP(gEnemyPartyCount);
     DUMP(gActiveBattler);
+    DUMP(gBattleEnvironment);
     EbfDumpRegion_("gBattleResources.battleScriptsStack", gBattleResources->battleScriptsStack, sizeof(*gBattleResources->battleScriptsStack));
     EbfDumpRegion_("gBattleResources.battleCallbackStack", gBattleResources->battleCallbackStack, sizeof(*gBattleResources->battleCallbackStack));
     EbfDumpRegion_("gBattleResources.ai", gBattleResources->ai, sizeof(*gBattleResources->ai));
