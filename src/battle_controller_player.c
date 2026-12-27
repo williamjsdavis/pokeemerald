@@ -41,6 +41,7 @@
 #include "test/test_log.h"            /* Mgba_LogLabel3Int (INVALID_MOVE_SUB hook) */
 #include "test/ebf_test_args.h"       /* gEbfTestArgs.player_uses_cartridge_ai (Phase 16.4) */
 #include "test/ebf_interactive.h"     /* EbfInteractiveYield, gEbfInteractiveAction (Phase 1.5) */
+#include "test/ebf_state_dump.h"      /* EbfDumpDecisionState (lockstep tests, RNG-trace builds only) */
 #include "battle_ai_script_commands.h" /* BattleAI_SetupAIData, BattleAI_ChooseMoveOrAction */
 #include "constants/species.h"        /* SPECIES_NONE */
 #endif
@@ -535,6 +536,12 @@ static void HandleInputChooseMove(void)
     u8 moveTarget;
     u8 multiUseCursor;
 
+#if EBF_RNG_TRACE
+    /* Lockstep tests: dump the battle state at every player move
+     * decision, before any player-side AI consumes random numbers. */
+    EbfDumpDecisionState();
+#endif
+
     /*
      * Phase 16.4 — route player move selection through the cartridge's
      * own AI. When gEbfTestArgs.player_uses_cartridge_ai is non-zero,
@@ -644,6 +651,10 @@ static void HandleInputChooseMove(void)
     else
         multiUseCursor = GetBattlerAtPosition(BATTLE_OPPOSITE(GET_BATTLER_SIDE(gActiveBattler)));
 
+#if EBF_RNG_TRACE
+    /* Lockstep tests: the slot actually used, after the S12 guard. */
+    Mgba_LogLabelInt("DECISION_MOVE", moveIndex);
+#endif
     BtlController_EmitTwoReturnValues(B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT,
                                       moveIndex | (multiUseCursor << 8));
     PlayerBufferExecCompleted();
