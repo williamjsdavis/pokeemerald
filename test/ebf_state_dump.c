@@ -2,6 +2,7 @@
 #include "battle.h"
 #include "pokemon.h"
 #include "random.h"
+#include "battle_ai_script_commands.h"
 #include "test/test_log.h"
 #include "test/ebf_state_dump.h"
 
@@ -65,6 +66,57 @@ void EbfDumpDecisionState(void)
     DUMP(gLastMoves);
     EbfDumpRegion_("gBattleStruct", gBattleStruct, sizeof(*gBattleStruct));
     EbfDumpRegion_("gBattleResources.flags", gBattleResources->flags, sizeof(*gBattleResources->flags));
+    /* Added 2026-12-26 for the M2 turn engine. */
+    DUMP(gBattleScripting);
+    DUMP(gHitMarker);
+    DUMP(gBattleOutcome);
+    DUMP(gAbsentBattlerFlags);
+    DUMP(gChosenActionByBattler);
+    DUMP(gChosenMoveByBattler);
+    DUMP(gActionsByTurnOrder);
+    DUMP(gBattlerByTurnOrder);
+    DUMP(gCurrentTurnActionNumber);
+    DUMP(gCurrentActionFuncId);
+    DUMP(gCurrMovePos);
+    DUMP(gChosenMovePos);
+    DUMP(gCurrentMove);
+    DUMP(gChosenMove);
+    DUMP(gCalledMove);
+    DUMP(gBattleMoveDamage);
+    DUMP(gHpDealt);
+    DUMP(gBideDmg);
+    DUMP(gLastUsedItem);
+    DUMP(gLastUsedAbility);
+    DUMP(gBattlerAttacker);
+    DUMP(gBattlerTarget);
+    DUMP(gBattlerFainted);
+    DUMP(gEffectBattler);
+    DUMP(gPotentialItemEffectBattler);
+    DUMP(gCritMultiplier);
+    DUMP(gMultiHitCounter);
+    DUMP(gLastPrintedMoves);
+    DUMP(gLastLandedMoves);
+    DUMP(gLastHitByType);
+    DUMP(gLastResultingMoves);
+    DUMP(gLockedMoves);
+    DUMP(gLastHitBy);
+    DUMP(gMoveResultFlags);
+    DUMP(gBideTarget);
+    DUMP(gRandomTurnNumber);
+    DUMP(gBattleCommunication);
+    DUMP(gDynamicBasePower);
+    DUMP(gBattleMovePower);
+    DUMP(gBattleResults);
+    DUMP(gTransformedPersonalities);
+    DUMP(gSentPokesToOpponent);
+    DUMP(gPlayerPartyCount);
+    DUMP(gEnemyPartyCount);
+    DUMP(gActiveBattler);
+    EbfDumpRegion_("gBattleResources.battleScriptsStack", gBattleResources->battleScriptsStack, sizeof(*gBattleResources->battleScriptsStack));
+    EbfDumpRegion_("gBattleResources.battleCallbackStack", gBattleResources->battleCallbackStack, sizeof(*gBattleResources->battleCallbackStack));
+    EbfDumpRegion_("gBattleResources.ai", gBattleResources->ai, sizeof(*gBattleResources->ai));
+    EbfDumpRegion_("gBattleResources.battleHistory", gBattleResources->battleHistory, sizeof(*gBattleResources->battleHistory));
+    EbfDumpRegion_("gBattleResources.AI_ScriptsStack", gBattleResources->AI_ScriptsStack, sizeof(*gBattleResources->AI_ScriptsStack));
 }
 
 #endif /* EBF_RNG_TRACE */
