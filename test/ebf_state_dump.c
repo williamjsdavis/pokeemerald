@@ -20,7 +20,7 @@ static void EbfDumpLine_(const char *name, u32 offset, const u8 *bytes, u32 len)
     const char *prefix = "DUMP=";
     while (*prefix)
         MGBA_LOG_REG_DEBUG_STRING[i++] = *prefix++;
-    while (*name && i < 40)
+    while (*name && i < 80)
         MGBA_LOG_REG_DEBUG_STRING[i++] = *name++;
     MGBA_LOG_REG_DEBUG_STRING[i++] = ':';
     i = Mgba_LogPutIntAt_(i, offset);
