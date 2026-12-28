@@ -177,6 +177,15 @@ void SetControllerToOpponent(void)
     gBattlerControllerFuncs[gActiveBattler] = OpponentBufferRunCommand;
 }
 
+#if TESTING
+/* § S16: complete the send-out command once the send-out task has run. */
+static void EbfWaitForSendOut(void)
+{
+    if (!gEbfSendOutPending[gActiveBattler])
+        OpponentBufferExecCompleted();
+}
+#endif
+
 static void OpponentBufferRunCommand(void)
 {
     if (gBattleControllerExecFlags & gBitTable[gActiveBattler])
@@ -212,7 +221,15 @@ static void OpponentBufferRunCommand(void)
          * Recorded in docs/12_test-rom-stubs.md § S6'.
          */
         if (gBattleControllerExecFlags & gBitTable[gActiveBattler])
-            OpponentBufferExecCompleted();
+        {
+            /* § S16: a send-out (intro ball throw or switch-in) completes
+             * only after the send-out task has written gBattlerTarget,
+             * as on a cartridge. */
+            if (gEbfSendOutPending[gActiveBattler])
+                gBattlerControllerFuncs[gActiveBattler] = EbfWaitForSendOut;
+            else
+                OpponentBufferExecCompleted();
+        }
 #endif
     }
 }
@@ -265,6 +282,8 @@ static void Intro_WaitForShinyAnimAndHealthbox(void)
      * controller func stays stuck here forever, the bit never
      * clears, and HandleTurnActionSelectionState hangs waiting on
      * the opponent's CONTROLLER_CHOOSEACTION to complete. */
+    if (gEbfSendOutPending[gActiveBattler])
+        return; /* § S16 */
     OpponentBufferExecCompleted();
     return;
 #endif
@@ -1931,6 +1950,9 @@ static void OpponentHandleIntroTrainerBallThrow(void)
     StoreSpriteCallbackInData6(&gSprites[gBattlerSpriteIds[gActiveBattler]], SpriteCB_FreeOpponentSprite);
 
     taskId = CreateTask(Task_StartSendOutAnim, 5);
+#if TESTING
+    gEbfSendOutPending[gActiveBattler] = TRUE;
+#endif
     gTasks[taskId].data[0] = gActiveBattler;
 
     if (gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].partyStatusSummaryShown)

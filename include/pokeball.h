@@ -34,6 +34,13 @@ extern const struct SpriteTemplate gBallSpriteTemplates[];
 #define POKEBALL_OPPONENT_SENDOUT   0xFE
 
 u8 DoPokeballSendOutAnimation(s16 pan, u8 kindOfThrow);
+#if TESTING
+/* Headless test ROM: TRUE from the start of a battler's send-out (intro ball
+ * throw or switch-in) until Task_DoPokeballSendOutAnim has written
+ * gBattlerTarget. The controllers wait on it so that the write lands where it
+ * does on a cartridge. See docs/12_test-rom-stubs.md § S16. */
+extern u8 gEbfSendOutPending[4]; /* MAX_BATTLERS_COUNT */
+#endif
 void CreatePokeballSpriteToReleaseMon(u8 monSpriteId, u8 monPalNum, u8 x, u8 y, u8 oamPriority, u8 subpriority, u8 delay, u32 fadePalettes, u16 species);
 u8 CreateTradePokeballSprite(u8 monSpriteId, u8 monPalNum, u8 x, u8 y, u8 oamPriority, u8 subPriority, u8 delay, u32 fadePalettes);
 void StartHealthboxSlideIn(u8 battler);

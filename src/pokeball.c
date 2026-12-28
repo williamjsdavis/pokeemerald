@@ -16,6 +16,10 @@
 #include "constants/songs.h"
 
 static void Task_DoPokeballSendOutAnim(u8 taskId);
+
+#if TESTING
+u8 gEbfSendOutPending[MAX_BATTLERS_COUNT];
+#endif
 static void SpriteCB_PlayerMonSendOut_1(struct Sprite *sprite);
 static void SpriteCB_PlayerMonSendOut_2(struct Sprite *sprite);
 static void SpriteCB_OpponentMonSendOut(struct Sprite *sprite);
@@ -340,6 +344,9 @@ u8 DoPokeballSendOutAnimation(s16 pan, u8 kindOfThrow)
     gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].ballAnimActive = TRUE;
 
     taskId = CreateTask(Task_DoPokeballSendOutAnim, 5);
+#if TESTING
+    gEbfSendOutPending[gActiveBattler] = TRUE;
+#endif
     gTasks[taskId].tPan = pan;
     gTasks[taskId].tThrowId = kindOfThrow;
     gTasks[taskId].tBattler = gActiveBattler;
@@ -400,6 +407,9 @@ static void Task_DoPokeballSendOutAnim(u8 taskId)
     }
 
     gSprites[ballSpriteId].sBattler = gBattlerTarget;
+#if TESTING
+    gEbfSendOutPending[battler] = FALSE;
+#endif
     if (!notSendOut)
     {
         DestroyTask(taskId);

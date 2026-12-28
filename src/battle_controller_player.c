@@ -223,6 +223,15 @@ static void PlayerBufferExecCompleted(void)
     }
 }
 
+#if TESTING
+/* § S16: complete the send-out command once the send-out task has run. */
+static void EbfWaitForSendOut(void)
+{
+    if (!gEbfSendOutPending[gActiveBattler])
+        PlayerBufferExecCompleted();
+}
+#endif
+
 static void PlayerBufferRunCommand(void)
 {
     if (gBattleControllerExecFlags & gBitTable[gActiveBattler])
@@ -248,7 +257,15 @@ static void PlayerBufferRunCommand(void)
          * See docs/12_test-rom-stubs.md § S6'.
          */
         if (gBattleControllerExecFlags & gBitTable[gActiveBattler])
-            PlayerBufferExecCompleted();
+        {
+            /* § S16: a send-out (intro ball throw or switch-in) completes
+             * only after the send-out task has written gBattlerTarget,
+             * as on a cartridge. */
+            if (gEbfSendOutPending[gActiveBattler])
+                gBattlerControllerFuncs[gActiveBattler] = EbfWaitForSendOut;
+            else
+                PlayerBufferExecCompleted();
+        }
 #endif
     }
 }
@@ -655,6 +672,9 @@ static void HandleInputChooseMove(void)
     /* Lockstep tests: the slot actually used, after the S12 guard. */
     Mgba_LogLabelInt("DECISION_MOVE", moveIndex);
 #endif
+    /* § S17: leave the cursor on the chosen move, as the keypad path does
+     * (TrySetBattleSeminarShow reads it). */
+    gMoveSelectionCursor[gActiveBattler] = moveIndex;
     BtlController_EmitTwoReturnValues(B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT,
                                       moveIndex | (multiUseCursor << 8));
     PlayerBufferExecCompleted();
@@ -1140,6 +1160,8 @@ static void Intro_WaitForShinyAnimAndHealthbox(void)
     /* Headless: no sprite-animation or shiny-anim flags ever advance
      * (sprites aren't initialised in the test ROM — see the
      * BattleInitAllSprites stub). Skip the wait entirely. */
+    if (gEbfSendOutPending[gActiveBattler])
+        return; /* § S16 */
     PlayerBufferExecCompleted();
     return;
 #endif
@@ -3253,6 +3275,9 @@ static void PlayerHandleIntroTrainerBallThrow(void)
     gSprites[gBattlerSpriteIds[gActiveBattler]].oam.paletteNum = paletteNum;
 
     taskId = CreateTask(Task_StartSendOutAnim, 5);
+#if TESTING
+    gEbfSendOutPending[gActiveBattler] = TRUE;
+#endif
     gTasks[taskId].tBattlerId = gActiveBattler;
 
     if (gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].partyStatusSummaryShown)
