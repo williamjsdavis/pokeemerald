@@ -44,9 +44,22 @@ static void EbfDumpRegion_(const char *name, const void *ptr, u32 size)
 
 #define DUMP(var) EbfDumpRegion_(#var, &(var), sizeof(var))
 
+static void EbfDumpRegions_(void);
+
 void EbfDumpDecisionState(void)
 {
     Mgba_LogLabelInt("DECISION", sEbfDecisionCounter++);
+    EbfDumpRegions_();
+}
+
+void EbfDumpIntroState(void)
+{
+    Mgba_LogLabelInt("INTRO", 0);
+    EbfDumpRegions_();
+}
+
+static void EbfDumpRegions_(void)
+{
     DUMP(gRngValue);
     DUMP(gBattleTypeFlags);
     DUMP(gBattlersCount);

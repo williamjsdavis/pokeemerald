@@ -15,4 +15,12 @@
  */
 void EbfDumpDecisionState(void);
 
+/*
+ * Once per battle, at the first call of TryDoEventsBeforeFirstTurn (the
+ * end of the intro, before the switch-in abilities), logs
+ *     INTRO=0
+ * followed by the same DUMP= lines.
+ */
+void EbfDumpIntroState(void);
+
 #endif // GUARD_EBF_STATE_DUMP_H

@@ -1,4 +1,7 @@
 #include "global.h"
+#if TESTING && EBF_RNG_TRACE
+#include "test/ebf_state_dump.h"
+#endif
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_ai_script_commands.h"
@@ -3937,6 +3940,16 @@ static void TryDoEventsBeforeFirstTurn(void)
 
     if (gBattleControllerExecFlags)
         return;
+
+#if TESTING && EBF_RNG_TRACE
+    /* Lockstep tests: the state at the end of the intro. Only the first
+     * call has both counters at 0 (no new variable: a new RAM variable
+     * shifts the trace build's memory layout, which made a latent crash
+     * of the test ROM frequent). */
+    if (gBattleStruct->switchInAbilitiesCounter == 0 && !gBattleStruct->overworldWeatherDone
+        && gBattleStruct->switchInItemsCounter == 0)
+        EbfDumpIntroState();
+#endif
 
     if (gBattleStruct->switchInAbilitiesCounter == 0)
     {
