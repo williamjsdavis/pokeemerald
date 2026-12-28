@@ -118,6 +118,10 @@ void EbfDumpDecisionState(void)
     EbfDumpRegion_("gBattleResources.ai", gBattleResources->ai, sizeof(*gBattleResources->ai));
     EbfDumpRegion_("gBattleResources.battleHistory", gBattleResources->battleHistory, sizeof(*gBattleResources->battleHistory));
     EbfDumpRegion_("gBattleResources.AI_ScriptsStack", gBattleResources->AI_ScriptsStack, sizeof(*gBattleResources->AI_ScriptsStack));
+    /* Decisions in the middle of a battle script (send-out choices,
+     * docs/12 S18) need the script position and the main function. */
+    DUMP(gBattlescriptCurrInstr);
+    DUMP(gBattleMainFunc);
 }
 
 #endif /* EBF_RNG_TRACE */

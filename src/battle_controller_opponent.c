@@ -1519,6 +1519,11 @@ static void OpponentHandlePause(void)
 
 static void OpponentHandleMoveAnimation(void)
 {
+#if TESTING
+    /* § S19: see PlayerHandleMoveAnimation. */
+    gTransformedPersonalities[gActiveBattler] =
+        ((struct DisableStruct *)&gBattleBufferA[gActiveBattler][16])->transformedMonPersonality;
+#endif
     if (!IsBattleSEPlaying(gActiveBattler))
     {
         u16 move = gBattleBufferA[gActiveBattler][1] | (gBattleBufferA[gActiveBattler][2] << 8);

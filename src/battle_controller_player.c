@@ -2699,6 +2699,13 @@ static void PlayerHandlePause(void)
 
 static void PlayerHandleMoveAnimation(void)
 {
+#if TESTING
+    /* § S19: a cartridge runs this handler again every frame until the
+     * battle sound stops, so the write below always happens; the test
+     * ROM's force-complete allows only one call. Do the write first. */
+    gTransformedPersonalities[gActiveBattler] =
+        ((struct DisableStruct *)&gBattleBufferA[gActiveBattler][16])->transformedMonPersonality;
+#endif
     if (!IsBattleSEPlaying(gActiveBattler))
     {
         u16 move = gBattleBufferA[gActiveBattler][1] | (gBattleBufferA[gActiveBattler][2] << 8);
@@ -2961,6 +2968,22 @@ static void PlayerHandleChoosePokemon(void)
         u8 chosen = PARTY_SIZE;
         u32 j;
         u8 activeIdx = gBattlerPartyIndexes[gActiveBattler];
+        /* § S18: the scripted input chooses the mon. A voluntary switch
+         * (the action was SWITCH: request CHOOSE_MON, or CANT_SWITCH /
+         * ABILITY_PREVENTS when trapped) always consumes the current
+         * scripted turn; a send-out (faint replacement, Baton Pass)
+         * consumes it only if it is a SWITCH turn. Either way the choice
+         * is a lockstep decision. Without a SWITCH turn a send-out takes
+         * the first living mon, as before. */
+        const struct TestPlayerInputTurn *turn = TestPlayerInput_Peek();
+        u8 request = gBattleBufferA[gActiveBattler][1] & 0xF;
+        bool8 voluntary = (request != PARTY_ACTION_SEND_OUT);
+        bool8 scripted = voluntary || turn->kind == B_ACTION_SWITCH;
+
+#if EBF_RNG_TRACE
+        if (scripted)
+            EbfDumpDecisionState();
+#endif
         for (j = 0; j < PARTY_SIZE; j++)
         {
             if (j == activeIdx)
@@ -2974,8 +2997,26 @@ static void PlayerHandleChoosePokemon(void)
         }
         if (chosen == PARTY_SIZE)
             chosen = activeIdx;  /* nothing alive; let engine handle */
+        if (scripted && turn->kind == B_ACTION_SWITCH)
+        {
+            /* A cartridge player can only pick a living mon that is not
+             * in battle; any other target falls back to the first one. */
+            j = turn->switch_target;
+            if (j < PARTY_SIZE && j != activeIdx
+                && GetMonData(&gPlayerParty[j], MON_DATA_HP) > 0
+                && GetMonData(&gPlayerParty[j], MON_DATA_SPECIES) != SPECIES_NONE)
+                chosen = j;
+        }
+        if (request == PARTY_ACTION_CANT_SWITCH || request == PARTY_ACTION_ABILITY_PREVENTS)
+            chosen = PARTY_SIZE;  /* trapped: the menu refuses, the player backs out */
+#if EBF_RNG_TRACE
+        if (scripted)
+            Mgba_LogLabelInt(voluntary ? "DECISION_SWITCH" : "DECISION_REPLACE", chosen);
+#endif
         BtlController_EmitChosenMonReturnValue(B_COMM_TO_ENGINE, chosen, gBattlePartyCurrentOrder);
         PlayerBufferExecCompleted();
+        if (scripted)
+            TestPlayerInput_Advance();
         return;
     }
 #endif
