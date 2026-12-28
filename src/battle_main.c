@@ -680,6 +680,13 @@ static void CB2_InitBattleInternal(void)
     gBattleEnvironment = BattleSetup_GetEnvironmentId();
     if (gBattleTypeFlags & BATTLE_TYPE_RECORDED)
         gBattleEnvironment = BATTLE_ENVIRONMENT_BUILDING;
+#if TESTING
+    /* ebf-ai § S20 (docs/12): the test harness loads no map, so the line
+     * above gives PLAIN; on a cartridge the Factory battle room is an indoor
+     * map, which gives BUILDING. */
+    if (gBattleTypeFlags & BATTLE_TYPE_FACTORY)
+        gBattleEnvironment = BATTLE_ENVIRONMENT_BUILDING;
+#endif
 
     InitBattleBgsVideo();
     LoadBattleTextboxAndBackground();
