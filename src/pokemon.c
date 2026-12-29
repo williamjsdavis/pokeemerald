@@ -6809,6 +6809,17 @@ void DoMonFrontSpriteAnimation(struct Sprite *sprite, u16 species, bool8 noCry, 
         pan = 0;
         break;
     }
+#if TESTING
+    /* Headless test ROM (docs/12 S22): no mon animations. The test ROM
+     * completes a send-out before its ball animation ends, so after a
+     * forced switch and a quick second switch two balls can release onto
+     * one mon sprite; the second launch then reads the running
+     * animation's sprite data as battler and species, indexes the
+     * animation tables out of bounds and installs a garbage callback
+     * (issue #2). The animations are visual only (no Random calls), and
+     * the cartridge skips them too when battle animations are off. */
+    panModeAnimFlag |= SKIP_FRONT_ANIM;
+#endif
     if (panModeAnimFlag & SKIP_FRONT_ANIM)
     {
         // No animation, only check if cry needs to be played
@@ -6871,7 +6882,9 @@ void StopPokemonAnimationDelayTask(void)
 
 void BattleAnimateBackSprite(struct Sprite *sprite, u16 species)
 {
-    if (gHitMarker & HITMARKER_NO_ANIMATIONS && !(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK)))
+    /* TESTING: no mon animations in the headless test ROM (docs/12 S22,
+     * issue #2; see DoMonFrontSpriteAnimation). */
+    if (TESTING || (gHitMarker & HITMARKER_NO_ANIMATIONS && !(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK))))
     {
         sprite->callback = SpriteCallbackDummy;
     }
