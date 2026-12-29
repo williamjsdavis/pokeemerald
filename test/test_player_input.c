@@ -16,6 +16,8 @@
 #include "global.h"
 #include "battle.h"  /* B_ACTION_USE_MOVE etc. */
 #include "test/test_player_input.h"
+#include "test/ebf_interactive.h"
+#include "test/ebf_test_args.h"
 
 /*
  * Static "kind=USE_MOVE, move_index=0" entry, repeated. Python
@@ -68,8 +70,33 @@ static const struct TestPlayerInputTurn sFallbackTurn =
  */
 static u32 sCursor;
 
+/*
+ * Interactive mode 2 (player_uses_interactive_callback == 2): every player
+ * decision that reads the scripted input (the action menu, the move menu of
+ * the same turn, the party menu after SWITCH, a send-out) gets its turn
+ * from Python instead. The first Peek of a decision yields once
+ * (EbfInteractiveYield; Python writes gEbfInteractiveAction, having read
+ * gEbfInteractiveSite: 1 = action menu, 2 = send-out); later Peeks of the
+ * same decision return the same turn; Advance ends the decision.
+ */
+EWRAM_DATA u8 gEbfInteractiveSite = 0;
+static bool8 sInteractiveFetched;
+static struct TestPlayerInputTurn sInteractiveTurn;
+
 const struct TestPlayerInputTurn *TestPlayerInput_Peek(void)
 {
+    if (gEbfTestArgs.player_uses_interactive_callback == 2)
+    {
+        if (!sInteractiveFetched)
+        {
+            EbfInteractiveYield();
+            sInteractiveTurn.kind = gEbfInteractiveAction.action_kind;
+            sInteractiveTurn.move_index = gEbfInteractiveAction.move_index;
+            sInteractiveTurn.switch_target = gEbfInteractiveAction.switch_target;
+            sInteractiveFetched = TRUE;
+        }
+        return &sInteractiveTurn;
+    }
     if (gTestPlayerInput.schema_version != TEST_PLAYER_INPUT_SCHEMA_VERSION)
         return &sFallbackTurn;
 
@@ -82,6 +109,11 @@ const struct TestPlayerInputTurn *TestPlayerInput_Peek(void)
 
 void TestPlayerInput_Advance(void)
 {
+    if (gEbfTestArgs.player_uses_interactive_callback == 2)
+    {
+        sInteractiveFetched = FALSE;
+        return;
+    }
     if (gTestPlayerInput.schema_version != TEST_PLAYER_INPUT_SCHEMA_VERSION)
         return;
     if (sCursor >= TEST_PLAYER_INPUT_MAX_TURNS)

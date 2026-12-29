@@ -291,7 +291,9 @@ static void HandleInputChooseAction(void)
      * input block reaches the engine unchecked and will fail later
      * paths (ChoosePokemon, ChooseItem) that we haven't overridden.
      */
-    const struct TestPlayerInputTurn *turn = TestPlayerInput_Peek();
+    const struct TestPlayerInputTurn *turn;
+    gEbfInteractiveSite = 1;  /* interactive mode 2: the action menu */
+    turn = TestPlayerInput_Peek();
     BtlController_EmitTwoReturnValues(B_COMM_TO_ENGINE, turn->kind, 0);
     PlayerBufferExecCompleted();
     return;
@@ -602,7 +604,7 @@ static void HandleInputChooseMove(void)
      * + a GDB round-trip (10-30 ms wall clock). At ~10 turns/battle
      * that's ~100-300 ms of overhead per battle.
      */
-    if (gEbfTestArgs.player_uses_interactive_callback)
+    if (gEbfTestArgs.player_uses_interactive_callback == 1)
     {
         Mgba_LogLabelInt("INTERACTIVE_YIELD", 1);
         EbfInteractiveYield();
@@ -2975,8 +2977,13 @@ static void PlayerHandleChoosePokemon(void)
          * consumes it only if it is a SWITCH turn. Either way the choice
          * is a lockstep decision. Without a SWITCH turn a send-out takes
          * the first living mon, as before. */
-        const struct TestPlayerInputTurn *turn = TestPlayerInput_Peek();
+        const struct TestPlayerInputTurn *turn;
         u8 request = gBattleBufferA[gActiveBattler][1] & 0xF;
+        /* Interactive mode 2: a send-out yields (site 2); a voluntary
+         * switch reuses the action menu's turn (no second yield). */
+        if (request == PARTY_ACTION_SEND_OUT)
+            gEbfInteractiveSite = 2;
+        turn = TestPlayerInput_Peek();
         bool8 voluntary = (request != PARTY_ACTION_SEND_OUT);
         bool8 scripted = voluntary || turn->kind == B_ACTION_SWITCH;
 

@@ -32,6 +32,8 @@ struct EbfInteractiveAction
 };
 
 extern struct EbfInteractiveAction gEbfInteractiveAction;
+/* Interactive mode 2: which decision yielded (1 = action menu, 2 = send-out). */
+extern u8 gEbfInteractiveSite;
 
 void EbfInteractiveYield(void);
 

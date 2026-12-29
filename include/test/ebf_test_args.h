@@ -157,7 +157,12 @@ struct EbfTestArgs
      * resuming. See docs/19_frame-level-callback-design.md.
      *
      * Value: 0 = scripted/AI mode (existing behaviour, default),
-     *        non-zero = interactive mode (yield each turn).
+     *        1 = interactive moves (yield in the move menu only),
+     *        2 = interactive decisions (28/12/2026): every decision that
+     *            reads the scripted input yields once, in
+     *            TestPlayerInput_Peek (the action menu: FIGHT with a move
+     *            or SWITCH with a target; a send-out), with
+     *            gEbfInteractiveSite telling which.
      */
     u8  player_uses_interactive_callback;
     /*
