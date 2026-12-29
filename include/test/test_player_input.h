@@ -102,5 +102,7 @@ const struct TestPlayerInputTurn *TestPlayerInput_Peek(void);
  * Caller must only invoke under `#if TESTING`.
  */
 void TestPlayerInput_Advance(void);
+/* Interactive mode 2: start a new decision (the action menu, a send-out). */
+void TestPlayerInput_BeginDecision(void);
 
 #endif /* GUARD_TEST_PLAYER_INPUT_H */

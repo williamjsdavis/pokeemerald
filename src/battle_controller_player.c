@@ -293,6 +293,7 @@ static void HandleInputChooseAction(void)
      */
     const struct TestPlayerInputTurn *turn;
     gEbfInteractiveSite = 1;  /* interactive mode 2: the action menu */
+    TestPlayerInput_BeginDecision();
     turn = TestPlayerInput_Peek();
     BtlController_EmitTwoReturnValues(B_COMM_TO_ENGINE, turn->kind, 0);
     PlayerBufferExecCompleted();
@@ -2982,7 +2983,10 @@ static void PlayerHandleChoosePokemon(void)
         /* Interactive mode 2: a send-out yields (site 2); a voluntary
          * switch reuses the action menu's turn (no second yield). */
         if (request == PARTY_ACTION_SEND_OUT)
+        {
             gEbfInteractiveSite = 2;
+            TestPlayerInput_BeginDecision();
+        }
         turn = TestPlayerInput_Peek();
         bool8 voluntary = (request != PARTY_ACTION_SEND_OUT);
         bool8 scripted = voluntary || turn->kind == B_ACTION_SWITCH;

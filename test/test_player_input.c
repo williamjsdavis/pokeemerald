@@ -107,6 +107,15 @@ const struct TestPlayerInputTurn *TestPlayerInput_Peek(void)
     return &gTestPlayerInput.turns[sCursor];
 }
 
+/* Interactive mode 2: a new player decision starts (the action menu or a
+ * send-out), so the next Peek yields even if the last decision did not
+ * reach Advance (FIGHT under Encore skips the move menu). */
+void TestPlayerInput_BeginDecision(void)
+{
+    if (gEbfTestArgs.player_uses_interactive_callback == 2)
+        sInteractiveFetched = FALSE;
+}
+
 void TestPlayerInput_Advance(void)
 {
     if (gEbfTestArgs.player_uses_interactive_callback == 2)
