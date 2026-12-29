@@ -1821,6 +1821,15 @@ static void FillFactoryTrainerParty(void)
         FillFactoryTentTrainerParty(gTrainerBattleOpponent_A, 0);
 }
 
+#if TESTING
+// Test harness (schema v6 cartridge_parties): build the opponent's party
+// exactly as DoSpecialTrainerBattle does for SPECIAL_BATTLE_FACTORY.
+void EbfFillFactoryTrainerParty(void)
+{
+    FillFactoryTrainerParty();
+}
+#endif
+
 static void FillFactoryFrontierTrainerParty(u16 trainerId, u8 firstMonId)
 {
     u8 i, j;

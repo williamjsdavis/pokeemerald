@@ -30,7 +30,7 @@
 
 #include "global.h"
 
-#define EBF_TEST_ARGS_SCHEMA_VERSION 5
+#define EBF_TEST_ARGS_SCHEMA_VERSION 6
 
 /*
  * Field order is load-bearing — the Python writer reproduces this
@@ -160,7 +160,32 @@ struct EbfTestArgs
      *        non-zero = interactive mode (yield each turn).
      */
     u8  player_uses_interactive_callback;
-    u8  _pad_v5[3];   /* round struct size up to 60 (4-byte multiple) */
+    /*
+     * Schema v6 (28/12/2026): build both parties the cartridge way
+     * (research/FUTURE_TASKS.md, 2026-12-28; decided by the user).
+     *
+     * `cartridge_parties` — 0 = the old way (sFirstLightRentals defaults:
+     *   IVs 0 unless the cartridge picks the player's rentals, fixed
+     *   personalities 0x12345678 + slot, ability slot 0, the opponent's
+     *   base friendship); non-zero = the cartridge way:
+     *   - the player's rental slots take their personality, IV and ability
+     *     slot from the three arrays below (as the rental selection screen
+     *     stores them: a random personality with the set's nature, the
+     *     Factory streak's fixed IV); a personality of 0 makes the harness
+     *     draw that slot itself, with the second RNG (Random2);
+     *   - the opponent's party is rebuilt by the cartridge's own
+     *     FillFactoryTrainerParty (random personalities with the set's
+     *     nature, IVs from the *Battle Tower* Lv50 streak: the IV bug;
+     *     friendship 0), from the opponent set ids.
+     * `tower_lv50_streak` — towerWinStreaks[battleMode][LVL_50], read by
+     *   FillFactoryFrontierTrainerParty for the opponent's IVs.
+     */
+    u8  cartridge_parties;
+    u16 tower_lv50_streak;
+    u32 player_personality[3];
+    u8  player_ivs[3];
+    u8  player_ability_num[3];
+    u8  _pad_v6[2];   /* round struct size up to 80 (4-byte multiple) */
 };
 
 /*

@@ -52,5 +52,12 @@ const struct EbfTestArgs gEbfTestArgs =
      * mode (player controller calls EbfInteractiveYield once per
      * move decision). */
     .player_uses_interactive_callback = 0,
-    ._pad_v5 = { 0, 0, 0 },
+    /* Schema v6 — cartridge-way parties. 0 = the old way (default, so
+     * an unpatched ROM runs the first-light battle as before). */
+    .cartridge_parties = 0,
+    .tower_lv50_streak = 0,
+    .player_personality = { 0x12345678, 0x12345679, 0x1234567A },
+    .player_ivs = { 0, 0, 0 },
+    .player_ability_num = { 0, 0, 0 },
+    ._pad_v6 = { 0, 0 },
 };

@@ -297,6 +297,8 @@ static void EmitCartridgeOppAndHints_(void)
  * graphics-bound code path we needed to stub). With these indices,
  * the battle should run multiple turns before the first faint.
  */
+void EbfFillFactoryTrainerParty(void);  /* src/battle_tower.c, #if TESTING */
+
 static const struct RentalMon sFirstLightRentals[6] =
 {
     /* Player */
@@ -455,6 +457,45 @@ static void SetupFirstLightBattle_(void)
         }
     }
 
+    /* Schema v6 — the player's rental slots as the selection screen
+     * stores them (personality with the set's nature, IV, ability slot). */
+    if (gEbfTestArgs.cartridge_parties)
+    {
+        for (i = 0; i < 3; i++)
+        {
+            struct RentalMon *r = &gSaveBlock2Ptr->frontier.rentalMons[i];
+            if (gEbfTestArgs.player_personality[i] != 0)
+            {
+                r->personality = gEbfTestArgs.player_personality[i];
+                r->ivs = gEbfTestArgs.player_ivs[i];
+                r->abilityNum = gEbfTestArgs.player_ability_num[i];
+            }
+            else
+            {
+                /* Personality 0: draw the slot as the selection screen
+                 * does (a personality with the set's nature, the Factory
+                 * challenge's fixed IV, the ability slot from the low bit),
+                 * with the second RNG so that the battle's RNG stream is
+                 * unchanged (the cartridge's selection-screen draws depend
+                 * on frames anyway). Needed when the cartridge picks the
+                 * player's rentals. */
+                const struct FacilityMon *fm = &gBattleFrontierMons[r->monId];
+                u8 challengeNum = gSaveBlock2Ptr->frontier.factoryWinStreaks[gEbfTestArgs.battle_mode][gEbfTestArgs.lvl_mode]
+                    / FRONTIER_STAGES_PER_CHALLENGE;
+                u8 iv = GetFactoryMonFixedIV(challengeNum, FALSE);
+                u32 p;
+                do
+                {
+                    p = Random2();
+                    p |= (u32)Random2() << 16;
+                } while (GetNatureFromPersonality(p) != fm->nature);
+                r->personality = p;
+                r->ivs = (iv <= MAX_PER_STAT_IVS) ? iv : (Random2() % (MAX_PER_STAT_IVS + 1));
+                r->abilityNum = (gSpeciesInfo[fm->species].abilities[1] != 0) ? (p & 1) : 0;
+            }
+        }
+    }
+
     /* Build the two parties from the rental array. This is the
      * standard cartridge entry point — populates `gPlayerParty` and
      * `gEnemyParty` with full Pokémon structs (stats, moves, items). */
@@ -473,6 +514,21 @@ static void SetupFirstLightBattle_(void)
     gBattleTypeFlags = BATTLE_TYPE_TRAINER | BATTLE_TYPE_FACTORY;
 
     gTrainerBattleOpponent_A = gEbfTestArgs.trainer_id;
+
+    /* Schema v6 — the opponent's party the cartridge way: the same call
+     * that DoSpecialTrainerBattle makes for SPECIAL_BATTLE_FACTORY, from
+     * the opponent's set ids in rentalMons[3..5] and the Battle Tower
+     * Lv50 streak (the IV bug). It overwrites the party that
+     * SET_PARTIES built and consumes RNG for the personalities, as on a
+     * cartridge at battle start. */
+    if (gEbfTestArgs.cartridge_parties)
+    {
+        for (i = 0; i < 3; i++)
+            gFrontierTempParty[i] = gSaveBlock2Ptr->frontier.rentalMons[3 + i].monId;
+        gSaveBlock2Ptr->frontier.towerWinStreaks[gEbfTestArgs.battle_mode][FRONTIER_LVL_50]
+            = gEbfTestArgs.tower_lv50_streak;
+        EbfFillFactoryTrainerParty();
+    }
 
     /* Sanity print: schema version + first player species index.
      * Asserts (a) the patchelf write landed (Python writer can
